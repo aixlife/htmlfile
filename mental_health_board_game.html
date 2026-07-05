@@ -1,0 +1,1767 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>정서·정신 건강 탐험 보드게임</title>
+  <style>
+    :root {
+      --sky: #94d9f5;
+      --sky-deep: #5abfe8;
+      --paper: #ffd98a;
+      --paper-2: #ffe7a8;
+      --paper-3: #ffc86f;
+      --ink: #2d3748;
+      --muted: #667085;
+      --green: #43b46c;
+      --blue: #3877d8;
+      --orange: #ff9c45;
+      --yellow: #ffd84d;
+      --danger: #ff6b6b;
+      --panel: rgba(255, 255, 255, .82);
+      --shadow: 0 18px 45px rgba(40, 72, 100, .20);
+      --soft-shadow: 0 10px 24px rgba(40, 72, 100, .14);
+      --radius: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255,255,255,.75) 0 7%, transparent 8%),
+        radial-gradient(circle at 80% 0%, rgba(255,248,210,.65) 0 9%, transparent 10%),
+        linear-gradient(180deg, #d9f4ff 0%, #c1efff 42%, #fff2c7 100%);
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+    }
+
+    .app {
+      width: min(1440px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 22px 0 34px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 19px 26px 19px 26px;
+      background: linear-gradient(135deg, #6fd5c9, #80d463 55%, #ffc45b);
+      color: #fff;
+      font-size: 30px;
+      box-shadow: var(--soft-shadow);
+      transform: rotate(-4deg);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 38px);
+      line-height: 1.1;
+      letter-spacing: -0.045em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,.72);
+      color: #47627a;
+      box-shadow: 0 8px 20px rgba(79, 119, 147, .13);
+      font-weight: 800;
+      font-size: 13px;
+      backdrop-filter: blur(10px);
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 370px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .board-card {
+      position: relative;
+      border-radius: var(--radius);
+      padding: 12px;
+      background: rgba(255,255,255,.55);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.72);
+    }
+
+    .board {
+      position: relative;
+      aspect-ratio: 1000 / 660;
+      min-height: 540px;
+      border-radius: 22px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(127,210,241,.92) 0%, rgba(117,207,238,.92) 54%, rgba(128,219,140,.80) 55%, rgba(119,211,135,.72) 100%);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.75);
+      isolation: isolate;
+    }
+
+    .board::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 9% 71%, rgba(255,246,180,.85) 0 10%, transparent 11%),
+        radial-gradient(ellipse at 67% 75%, rgba(255,246,180,.70) 0 9%, transparent 10%),
+        linear-gradient(140deg, transparent 0 62%, rgba(255,255,255,.13) 63%, transparent 64%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .decor-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .route-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 4px rgba(64, 86, 110, .16));
+    }
+
+    .tiles-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+    }
+
+    .tile {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      padding: .7% .8%;
+      text-align: center;
+      border: 2px solid rgba(171, 115, 39, .18);
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--tile-bg, var(--paper)) 0%, var(--tile-bg2, var(--paper-2)) 100%);
+      box-shadow: 0 8px 13px rgba(117, 84, 38, .16);
+      clip-path: polygon(4% 1%, 98% 6%, 94% 98%, 1% 92%);
+      transform: rotate(var(--rot, 0deg));
+      transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+    }
+
+    .tile::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      border-top: 18px solid rgba(255,255,255,.35);
+      border-left: 18px solid transparent;
+      opacity: .8;
+    }
+
+    .tile:hover {
+      filter: brightness(1.04);
+      transform: rotate(var(--rot, 0deg)) translateY(-3px);
+      box-shadow: 0 14px 18px rgba(117, 84, 38, .18);
+      z-index: 10;
+    }
+
+    .tile.start,
+    .tile.finish {
+      --tile-bg: #ffc875;
+      --tile-bg2: #fff0b8;
+      border-color: rgba(230, 144, 37, .30);
+    }
+
+    .tile.special {
+      --tile-bg: #ffe86f;
+      --tile-bg2: #fff7b8;
+      border-color: rgba(255, 166, 0, .50);
+      clip-path: polygon(50% 0%, 61% 31%, 95% 16%, 75% 47%, 100% 70%, 64% 68%, 57% 100%, 39% 71%, 6% 84%, 28% 54%, 0% 30%, 35% 33%);
+      font-weight: 900;
+    }
+
+    .tile-title {
+      position: relative;
+      z-index: 1;
+      font-weight: 900;
+      font-size: clamp(10px, .96vw, 15px);
+      line-height: 1.15;
+      word-break: keep-all;
+      letter-spacing: -.04em;
+    }
+
+    .tile-sub {
+      position: relative;
+      z-index: 1;
+      color: rgba(48, 57, 74, .74);
+      font-size: clamp(8px, .72vw, 11px);
+      line-height: 1.18;
+      word-break: keep-all;
+    }
+
+    .tile-no {
+      position: absolute;
+      left: 8px;
+      top: 6px;
+      z-index: 1;
+      min-width: 19px;
+      height: 19px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: rgba(255,255,255,.64);
+      color: rgba(51, 65, 85, .72);
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .tokens-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .token {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.96);
+      color: #fff;
+      font-size: 19px;
+      font-weight: 950;
+      box-shadow: 0 9px 18px rgba(20, 44, 66, .28);
+      transform: translate(-50%, -50%);
+      transition: left .28s ease, top .28s ease, transform .18s ease;
+    }
+
+    .token.current {
+      animation: bob 1.2s infinite ease-in-out;
+      outline: 4px solid rgba(255, 245, 157, .92);
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+      50% { transform: translate(-50%, -50%) translateY(-7px); }
+    }
+
+    .floating-label {
+      position: absolute;
+      z-index: 8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 74px;
+      min-height: 58px;
+      padding: 12px 14px;
+      text-align: center;
+      color: #28445a;
+      font-weight: 950;
+      line-height: 1.05;
+      background: #fff;
+      border: 3px solid #ffbe29;
+      clip-path: polygon(50% 0%, 61% 31%, 95% 16%, 75% 47%, 100% 70%, 64% 68%, 57% 100%, 39% 71%, 6% 84%, 28% 54%, 0% 30%, 35% 33%);
+      box-shadow: 0 9px 12px rgba(105, 83, 36, .18);
+      transform: rotate(var(--r, -6deg));
+      font-size: 13px;
+    }
+
+    .side-panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .panel-card {
+      border-radius: 24px;
+      padding: 16px;
+      background: var(--panel);
+      box-shadow: var(--soft-shadow);
+      border: 1px solid rgba(255,255,255,.72);
+      backdrop-filter: blur(14px);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 12px;
+      font-weight: 950;
+      letter-spacing: -.04em;
+      font-size: 18px;
+    }
+
+    .turn-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 231, 168, .92), rgba(255,255,255,.74));
+      border: 1px solid rgba(255, 199, 101, .55);
+    }
+
+    .turn-avatar {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      color: #fff;
+      font-size: 23px;
+      box-shadow: 0 8px 16px rgba(0,0,0,.12);
+    }
+
+    .turn-name {
+      font-weight: 950;
+      line-height: 1.1;
+    }
+
+    .turn-help {
+      margin-top: 4px;
+      color: #6b7280;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .dice-zone {
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+
+    .dice-face {
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #ffffff 0%, #fff5d6 100%);
+      border: 4px solid #ffbf4d;
+      box-shadow: 0 14px 24px rgba(142, 90, 28, .18);
+      color: #334155;
+      font-size: 68px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .dice-face.rolling {
+      animation: diceRoll .09s infinite linear;
+    }
+
+    @keyframes diceRoll {
+      0% { transform: rotate(-8deg) scale(1); }
+      50% { transform: rotate(8deg) scale(1.03); }
+      100% { transform: rotate(-8deg) scale(1); }
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .ghost-btn,
+    .danger-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 16px;
+      padding: 11px 14px;
+      font-weight: 950;
+      letter-spacing: -.02em;
+      box-shadow: 0 9px 16px rgba(60, 89, 117, .13);
+      transition: transform .16s ease, filter .16s ease;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #ff9c45, #ffcf57);
+      color: #3d2a10;
+    }
+
+    .secondary-btn {
+      background: linear-gradient(135deg, #4fc3f7, #78e08f);
+      color: #0d3341;
+    }
+
+    .ghost-btn {
+      background: rgba(255,255,255,.74);
+      color: #41566d;
+      border: 1px solid rgba(98, 124, 147, .20);
+    }
+
+    .danger-btn {
+      background: linear-gradient(135deg, #ff8a8a, #ffd0a2);
+      color: #4d1e1e;
+    }
+
+    .primary-btn:hover:not(:disabled),
+    .secondary-btn:hover:not(:disabled),
+    .ghost-btn:hover:not(:disabled),
+    .danger-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .score-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      border-radius: 18px;
+      padding: 10px;
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(255,255,255,.74);
+      transition: transform .18s ease, border .18s ease;
+    }
+
+    .score-row.active {
+      border-color: rgba(255, 168, 42, .90);
+      background: rgba(255, 246, 205, .94);
+      transform: translateX(-4px);
+    }
+
+    .score-avatar {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: #fff;
+      font-weight: 950;
+      font-size: 19px;
+      box-shadow: inset 0 -10px 16px rgba(0,0,0,.08), 0 8px 13px rgba(0,0,0,.12);
+    }
+
+    .score-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 950;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .score-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      color: #667085;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .score-value {
+      text-align: right;
+      font-weight: 950;
+      font-size: 20px;
+      color: #1f3a54;
+    }
+
+    .progress {
+      height: 8px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: rgba(30, 73, 104, .12);
+      overflow: hidden;
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #5ed4b8, #ffcf57);
+      transition: width .25s ease;
+    }
+
+    .log {
+      max-height: 184px;
+      overflow: auto;
+      display: grid;
+      gap: 8px;
+      padding-right: 3px;
+    }
+
+    .log-item {
+      border-radius: 14px;
+      padding: 9px 10px;
+      background: rgba(255,255,255,.58);
+      color: #4b5b6f;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .log-time {
+      color: #96a0ad;
+      font-size: 11px;
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      padding: 6px 9px;
+      background: rgba(255,255,255,.58);
+      color: #52657a;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(25, 48, 68, .45);
+      backdrop-filter: blur(7px);
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(620px, 100%);
+      max-height: min(86vh, 760px);
+      overflow: auto;
+      border-radius: 30px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.97), rgba(255,247,222,.97));
+      box-shadow: 0 30px 70px rgba(21, 48, 73, .34);
+      border: 1px solid rgba(255,255,255,.84);
+      padding: 24px;
+      animation: pop .22s ease both;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(12px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: #e1f7ff;
+      color: #17658a;
+      font-size: 13px;
+      font-weight: 950;
+    }
+
+    .modal-card h2 {
+      margin: 14px 0 8px;
+      font-size: clamp(22px, 3vw, 32px);
+      line-height: 1.18;
+      letter-spacing: -.05em;
+      word-break: keep-all;
+    }
+
+    .modal-desc {
+      color: #5b6878;
+      line-height: 1.6;
+      margin: 0 0 16px;
+      word-break: keep-all;
+    }
+
+    .choice-list {
+      display: grid;
+      gap: 10px;
+      margin: 16px 0 0;
+    }
+
+    .choice-btn {
+      min-height: 52px;
+      padding: 13px 14px;
+      border-radius: 17px;
+      text-align: left;
+      background: rgba(255,255,255,.78);
+      color: #344054;
+      border: 1px solid rgba(148, 163, 184, .28);
+      font-weight: 850;
+      box-shadow: 0 7px 15px rgba(79, 101, 126, .08);
+    }
+
+    .choice-btn.correct {
+      background: rgba(207, 250, 218, .94);
+      border-color: rgba(68, 185, 98, .70);
+    }
+
+    .choice-btn.wrong {
+      background: rgba(255, 224, 224, .94);
+      border-color: rgba(255, 105, 105, .72);
+    }
+
+    .hint-box,
+    .feedback-box {
+      display: none;
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-top: 12px;
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    .hint-box {
+      background: rgba(232, 244, 255, .92);
+      color: #235876;
+      border: 1px dashed rgba(74, 144, 190, .42);
+    }
+
+    .feedback-box {
+      background: rgba(255, 245, 204, .95);
+      color: #664500;
+      border: 1px solid rgba(255, 188, 58, .45);
+      font-weight: 800;
+    }
+
+    .open-answer {
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      border: 1px solid rgba(148, 163, 184, .35);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255,255,255,.82);
+      color: #344054;
+      outline: none;
+      line-height: 1.55;
+    }
+
+    .open-answer:focus {
+      border-color: rgba(79, 165, 225, .85);
+      box-shadow: 0 0 0 4px rgba(79, 165, 225, .16);
+    }
+
+    .setup-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      font-weight: 950;
+      color: #40536a;
+      font-size: 14px;
+    }
+
+    .field input,
+    .field select {
+      height: 48px;
+      border: 1px solid rgba(148, 163, 184, .35);
+      border-radius: 16px;
+      padding: 0 14px;
+      background: rgba(255,255,255,.82);
+      outline: none;
+    }
+
+    .player-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .small-note {
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 12px 0 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 130;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      min-width: min(420px, calc(100% - 30px));
+      border-radius: 18px;
+      padding: 13px 16px;
+      text-align: center;
+      background: rgba(34, 48, 67, .92);
+      color: #fff;
+      font-weight: 900;
+      box-shadow: 0 18px 36px rgba(31, 48, 68, .32);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1120px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .side-panel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .panel-card.score-panel,
+      .panel-card.log-panel {
+        grid-column: span 2;
+      }
+
+      .board {
+        min-height: 510px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        width: min(100% - 18px, 1440px);
+        padding-top: 12px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .top-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .board-card {
+        padding: 8px;
+      }
+
+      .board {
+        min-height: 475px;
+        aspect-ratio: 720 / 680;
+      }
+
+      .tile-sub {
+        display: none;
+      }
+
+      .token {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+      }
+
+      .floating-label {
+        min-width: 56px;
+        min-height: 46px;
+        padding: 8px 10px;
+        font-size: 11px;
+      }
+
+      .side-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-card.score-panel,
+      .panel-card.log-panel {
+        grid-column: auto;
+      }
+
+      .dice-zone {
+        grid-template-columns: 92px minmax(0, 1fr);
+      }
+
+      .dice-face {
+        width: 88px;
+        height: 88px;
+        border-radius: 22px;
+        font-size: 54px;
+      }
+
+      .button-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .player-inputs {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-card {
+        padding: 20px;
+        border-radius: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🌈</div>
+        <div>
+          <h1>정서·정신 건강 탐험 보드게임</h1>
+          <p class="subtitle">주사위를 굴려 질문에 답하고, 특수칸을 만나며 도착점까지 이동해 보세요.</p>
+        </div>
+      </div>
+      <div class="top-actions" aria-label="게임 상태">
+        <span class="chip">🎲 주사위 이동</span>
+        <span class="chip">💬 건강 질문 카드</span>
+        <span class="chip">⭐ 특수칸 이벤트</span>
+      </div>
+    </header>
+
+    <section class="game-layout">
+      <div class="board-card">
+        <div class="board" id="board" aria-label="정서·정신 건강 보드판">
+          <svg class="decor-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 83 C14 75 24 87 39 78 C56 67 70 78 100 68 L100 100 L0 100 Z" fill="rgba(78, 190, 111, .34)"></path>
+            <path d="M0 92 C20 84 34 101 48 88 C61 76 75 90 100 80 L100 100 L0 100 Z" fill="rgba(255, 242, 178, .62)"></path>
+            <path d="M-4 67 C10 59 16 73 29 65 C42 56 52 65 60 59" stroke="rgba(83, 180, 230, .55)" stroke-width="5" fill="none" stroke-linecap="round"></path>
+            <path d="M63 91 C72 82 83 94 105 81" stroke="rgba(83, 180, 230, .42)" stroke-width="4" fill="none" stroke-linecap="round"></path>
+            <g fill="rgba(255,255,255,.88)">
+              <ellipse cx="15" cy="9" rx="4.2" ry="1.5"></ellipse>
+              <ellipse cx="19" cy="8.2" rx="5.5" ry="1.9"></ellipse>
+              <ellipse cx="23" cy="9.2" rx="3.8" ry="1.4"></ellipse>
+              <ellipse cx="49" cy="7" rx="4" ry="1.4"></ellipse>
+              <ellipse cx="53" cy="6.5" rx="5.2" ry="1.8"></ellipse>
+              <ellipse cx="76" cy="10.5" rx="4.2" ry="1.5"></ellipse>
+              <ellipse cx="81" cy="9.8" rx="5.8" ry="1.9"></ellipse>
+            </g>
+            <g fill="rgba(255,255,255,.55)">
+              <circle cx="8" cy="73" r="1.1"></circle>
+              <circle cx="10" cy="71" r=".8"></circle>
+              <circle cx="15" cy="77" r="1"></circle>
+              <circle cx="65" cy="58" r="1.1"></circle>
+              <circle cx="69" cy="56" r=".8"></circle>
+              <circle cx="88" cy="47" r="1.2"></circle>
+            </g>
+            <g stroke="rgba(130, 96, 47, .38)" stroke-width=".55" stroke-linecap="round">
+              <line x1="49" y1="59" x2="59" y2="43"></line>
+              <line x1="52" y1="61" x2="62" y2="45"></line>
+              <line x1="50.5" y1="57" x2="55.3" y2="58.2"></line>
+              <line x1="52.5" y1="53.7" x2="57.2" y2="55"></line>
+              <line x1="54.6" y1="50.4" x2="59.3" y2="51.6"></line>
+              <line x1="56.5" y1="47.2" x2="61.2" y2="48.5"></line>
+            </g>
+            <g aria-hidden="true">
+              <text x="5" y="86" font-size="7">🏫</text>
+              <text x="88" y="92" font-size="8">🏫</text>
+              <text x="3" y="16" font-size="6">🐶</text>
+              <text x="84" y="58" font-size="5">🌳</text>
+              <text x="67" y="90" font-size="5">🌳</text>
+              <text x="11" y="66" font-size="4">🌷</text>
+              <text x="72" y="62" font-size="4">🌼</text>
+              <text x="94" y="42" font-size="5">📱</text>
+            </g>
+          </svg>
+
+          <svg class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polyline id="routeLine" points="" fill="none" stroke="rgba(255, 255, 255, .48)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <polyline id="routeLineInner" points="" fill="none" stroke="rgba(83, 132, 174, .25)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1.4 2"></polyline>
+          </svg>
+
+          <div class="tiles-layer" id="tilesLayer"></div>
+
+          <div class="floating-label" style="left: 52%; top: 22%; --r: 8deg;">뒤로<br>한 칸</div>
+          <div class="floating-label" style="left: 52%; top: 51%; --r: -9deg;">사다리로<br>이동</div>
+          <div class="floating-label" style="left: 11%; top: 67%; --r: -11deg;">한 번<br>더 가기</div>
+          <div class="floating-label" style="left: 93%; top: 51%; --r: 7deg;">앞으로<br>두 칸</div>
+
+          <div class="tokens-layer" id="tokensLayer"></div>
+        </div>
+      </div>
+
+      <aside class="side-panel" aria-label="게임 조작 패널">
+        <section class="panel-card">
+          <h2 class="panel-title">현재 차례 <span>🧭</span></h2>
+          <div class="turn-box">
+            <div class="turn-avatar" id="turnAvatar">?</div>
+            <div>
+              <div class="turn-name" id="turnName">게임 준비 중</div>
+              <div class="turn-help" id="turnHelp">설정을 마치고 시작 버튼을 눌러 주세요.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <h2 class="panel-title">주사위 <span>🎲</span></h2>
+          <div class="dice-zone">
+            <div class="dice-face" id="diceFace" aria-live="polite">⚀</div>
+            <div>
+              <button class="primary-btn" id="rollBtn" type="button" disabled>주사위 굴리기</button>
+              <div class="button-grid">
+                <button class="ghost-btn" id="soundBtn" type="button">효과음 ON</button>
+                <button class="ghost-btn" id="setupBtn" type="button">게임 설정</button>
+              </div>
+            </div>
+          </div>
+          <div class="legend" aria-label="특수칸 안내">
+            <span class="legend-item">⭐ 이벤트</span>
+            <span class="legend-item">💡 힌트 -3점</span>
+            <span class="legend-item">✅ 정답 +10점</span>
+            <span class="legend-item">🏁 도착 +20점</span>
+          </div>
+        </section>
+
+        <section class="panel-card score-panel">
+          <h2 class="panel-title">점수 대시보드 <span>📊</span></h2>
+          <div class="score-list" id="scoreBoard"></div>
+        </section>
+
+        <section class="panel-card log-panel">
+          <h2 class="panel-title">진행 기록 <span>📝</span></h2>
+          <div class="log" id="gameLog" aria-live="polite"></div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const END_INDEX = 21;
+    const diceFaces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+    const avatarSet = ["🐻", "🐰", "🦊", "🐥"];
+    const colors = ["#ff6b6b", "#4dabf7", "#51cf66", "#845ef7"];
+
+    const spaces = [
+      { id: 0, x: 2, y: 6, w: 12, h: 14, rot: -3, kind: "start", title: "출발", sub: "학교에서 시작", emoji: "🐶" },
+      { id: 1, x: 15, y: 10, w: 12, h: 16, rot: 2, kind: "quiz", title: "정서·정신 건강의 구성요소", sub: "무엇이 포함될까?", question: "정서·정신 건강을 이루는 요소로 가장 적절한 것은?", choices: ["수면과 식사만 관리하는 것", "자아존중감, 감정 조절, 대인관계, 스트레스 대처", "시험 점수와 성적만 높이는 것", "키와 몸무게를 비교하는 것"], answer: 1, hint: "몸뿐 아니라 마음, 관계, 감정 조절을 함께 생각해 보세요.", explain: "정서·정신 건강은 자신을 존중하고 감정을 조절하며 타인과 건강하게 관계 맺는 힘과 관련됩니다." },
+      { id: 2, x: 28, y: 7, w: 14, h: 18, rot: -4, kind: "quiz", title: "삶의 총체적 모습", sub: "몸·마음·관계", question: "건강을 '삶의 총체적 모습'으로 볼 때 가장 알맞은 설명은?", choices: ["아프지 않으면 언제나 건강하다", "신체, 정서, 사회적 상태가 함께 조화를 이루는 것이다", "운동을 많이 하면 마음 건강은 상관없다", "친구가 많으면 무조건 건강하다"], answer: 1, hint: "한 가지 요소만으로 건강을 판단하지 않습니다.", explain: "건강은 신체 상태뿐 아니라 정서적 안정, 사회적 관계, 생활 방식 등이 함께 연결됩니다." },
+      { id: 3, x: 43, y: 9, w: 12, h: 17, rot: 3, kind: "quiz", title: "자기 가치 존중", sub: "자아존중감", question: "자신의 가치를 인정하고 자신을 존중하는 마음을 무엇이라고 할까요?", choices: ["자아존중감", "질투심", "무기력", "완벽주의"], answer: 0, hint: "나를 소중히 여기는 마음입니다.", explain: "자아존중감은 자신을 있는 그대로 인정하고 존중하는 태도입니다." },
+      { id: 4, x: 56, y: 8, w: 14, h: 18, rot: -1, kind: "special", title: "뒤로 한 칸", sub: "잠깐 돌아보기", special: { type: "back", amount: 1 }, explain: "감정을 돌아보는 시간! 한 칸 뒤로 이동합니다." },
+      { id: 5, x: 71, y: 8, w: 13, h: 18, rot: 3, kind: "open", title: "행복을 느끼는 기본 욕구", sub: "내가 원하는 것", question: "우리가 행복이나 기쁨을 느낄 때 어떤 욕구가 충족되었을까요? 예를 하나 말해 보세요.", hint: "인정받고 싶은 마음, 안전하고 싶은 마음, 소속되고 싶은 마음 등을 떠올려 보세요.", explain: "행복은 안전, 관계, 성취, 인정, 자율성 같은 기본 욕구가 충족될 때 더 잘 느낄 수 있습니다." },
+      { id: 6, x: 84, y: 17, w: 13, h: 20, rot: -4, kind: "quiz", title: "외부 자극과 반응", sub: "스트레스", question: "외부 자극에 대해 신체적·정서적으로 반응하는 과정을 무엇이라고 할까요?", choices: ["스트레스 반응", "소화 작용", "운동 반사", "수면 리듬"], answer: 0, hint: "긴장, 두근거림, 걱정 등이 함께 나타날 수 있습니다.", explain: "스트레스는 자극에 대한 몸과 마음의 반응이며, 적절한 대처가 중요합니다." },
+      { id: 7, x: 76, y: 39, w: 13, h: 18, rot: 2, kind: "quiz", title: "정서지능", sub: "감정 이해와 조절", question: "정서지능에 대한 설명으로 가장 알맞은 것은?", choices: ["감정을 숨기기만 하는 능력", "자신과 타인의 감정을 이해하고 조절하는 능력", "다른 사람보다 항상 이기는 능력", "기억력이 좋은 능력"], answer: 1, hint: "나와 타인의 감정을 알아차리는 힘입니다.", explain: "정서지능은 감정을 알아차리고 표현하며 조절하는 능력으로 대인관계에도 도움을 줍니다." },
+      { id: 8, x: 62, y: 39, w: 13, h: 18, rot: -3, kind: "quiz", title: "사후 기증 가능한 장기", sub: "생명 나눔", question: "생명 나눔과 관련된 태도로 가장 적절한 것은?", choices: ["타인의 생명과 존엄을 존중한다", "아픈 사람을 놀린다", "도움이 필요한 사람을 무시한다", "관련 정보를 무조건 숨긴다"], answer: 0, hint: "생명존중의 관점에서 생각해 보세요.", explain: "생명 나눔은 타인의 생명과 존엄을 존중하는 태도와 연결됩니다." },
+      { id: 9, x: 49, y: 40, w: 12, h: 18, rot: 2, kind: "special", title: "사다리로 이동", sub: "건강 습관 점프", special: { type: "ladder", to: 16 }, explain: "좋은 대처 방법을 찾았어요. 사다리를 타고 16번 칸으로 이동합니다." },
+      { id: 10, x: 36, y: 39, w: 12, h: 18, rot: -2, kind: "open", title: "도움이 필요한 친구", sub: "조현이에게", question: "힘들어 보이는 친구가 있다면 어떤 도움을 줄 수 있을까요? 안전하고 배려 있는 방법을 한 가지 적어 보세요.", hint: "혼자 해결하려 하기보다 믿을 만한 어른이나 전문가에게 연결하는 것도 도움입니다.", explain: "친구의 이야기를 판단하지 않고 듣고, 필요할 때 보호자·교사·전문가에게 도움을 요청하도록 돕는 것이 좋습니다." },
+      { id: 11, x: 22, y: 39, w: 13, h: 18, rot: 3, kind: "quiz", title: "부정적인 생각 대처법", sub: "다시 생각하기", question: "부정적인 생각이 반복될 때 도움이 되는 방법은?", choices: ["그 생각이 사실인지 근거를 확인하고 균형 있게 다시 생각한다", "무조건 혼자 참는다", "잠을 줄이며 계속 걱정한다", "친구에게 화를 낸다"], answer: 0, hint: "생각을 사실처럼 단정하지 말고 확인해 보세요.", explain: "생각의 근거를 확인하고 균형 잡힌 생각으로 바꾸는 연습은 마음 건강에 도움이 됩니다." },
+      { id: 12, x: 8, y: 41, w: 13, h: 18, rot: -4, kind: "quiz", title: "자아존중감이 높은 사람", sub: "특징 찾기", question: "자아존중감이 높은 사람의 모습으로 가장 적절한 것은?", choices: ["실패하면 자신을 완전히 쓸모없다고 생각한다", "실수해도 자신을 존중하며 다시 시도한다", "항상 남을 깎아내린다", "칭찬을 받아도 무조건 부정한다"], answer: 1, hint: "자신을 존중하면서 성장하려는 태도입니다.", explain: "자아존중감이 높은 사람은 실수나 실패를 경험해도 자신을 존중하고 다시 시도할 수 있습니다." },
+      { id: 13, x: 2, y: 63, w: 13, h: 18, rot: 3, kind: "open", title: "긍정적인 감정 세 가지", sub: "기쁨·감사·편안함", question: "최근 느꼈거나 떠올릴 수 있는 긍정적인 감정 세 가지를 적어 보세요.", hint: "기쁨, 감사, 뿌듯함, 평온함, 설렘, 사랑, 즐거움 등이 있습니다.", explain: "긍정적인 감정을 알아차리는 일은 마음을 돌보는 데 도움이 됩니다." },
+      { id: 14, x: 16, y: 70, w: 12, h: 16, rot: -2, kind: "special", title: "한 번 쉬기", sub: "마음 휴식", special: { type: "skip" }, explain: "휴식도 건강한 대처입니다. 다음 차례를 한 번 쉽니다." },
+      { id: 15, x: 29, y: 65, w: 13, h: 19, rot: 2, kind: "special", title: "한 번 더 가기", sub: "보너스 턴", special: { type: "extra" }, explain: "건강한 선택을 했어요. 주사위를 한 번 더 굴립니다." },
+      { id: 16, x: 43, y: 65, w: 13, h: 19, rot: -3, kind: "quiz", title: "힘든 사건 후 반응", sub: "자연스러운 감정", question: "힘든 사건을 겪은 뒤 슬픔, 불안, 죄책감 등이 나타날 수 있다.", choices: ["O", "X"], answer: 0, hint: "힘든 사건 후에는 여러 감정이 나타날 수 있습니다.", explain: "힘든 경험 후 다양한 감정이 나타날 수 있으며, 지속되거나 일상생활이 어렵다면 도움을 요청하는 것이 좋습니다." },
+      { id: 17, x: 57, y: 65, w: 13, h: 19, rot: 3, kind: "quiz", title: "문제 상황 대처", sub: "도움 요청", question: "문제 상황을 해결하기 어려울 때 가장 건강한 대처는?", choices: ["감정을 무시하고 계속 참는다", "혼자 해결하지 못하면 믿을 수 있는 사람에게 도움을 요청한다", "문제를 피하려고 거짓말한다", "무조건 상대를 탓한다"], answer: 1, hint: "도움 요청은 약한 행동이 아니라 안전한 선택일 수 있습니다.", explain: "어려움을 나누고 도움을 요청하는 것은 건강한 대처 방법입니다." },
+      { id: 18, x: 70, y: 65, w: 13, h: 19, rot: -2, kind: "quiz", title: "정신 건강 영향 요인", sub: "개인·환경", question: "정신 건강에 영향을 줄 수 있는 요인이 아닌 것은?", choices: ["수면과 식습관", "가족·친구 관계", "스트레스와 생활 환경", "연필의 색깔"], answer: 3, hint: "생활과 마음 상태에 실제로 영향을 주는 것을 골라 보세요.", explain: "수면, 식습관, 관계, 스트레스, 환경 등은 정신 건강에 영향을 줄 수 있습니다." },
+      { id: 19, x: 83, y: 65, w: 13, h: 19, rot: 3, kind: "special", title: "앞으로 두 칸", sub: "실천 점프", special: { type: "forward", amount: 2 }, explain: "좋은 실천 계획을 세웠어요. 앞으로 두 칸 이동합니다." },
+      { id: 20, x: 73, y: 84, w: 13, h: 13, rot: -2, kind: "quiz", title: "건강한 소셜미디어 사용", sub: "시간·비교·보호", question: "건강하게 소셜미디어를 사용하는 방법으로 가장 적절한 것은?", choices: ["사용 시간을 정하고 비교로 힘들 때 잠시 쉬어 간다", "밤새 계속 확인한다", "개인정보를 아무에게나 보낸다", "악성 댓글에 똑같이 공격적으로 답한다"], answer: 0, hint: "나의 마음과 시간을 지키는 사용 방법을 생각해 보세요.", explain: "사용 시간을 조절하고, 비교로 인한 불편함을 알아차리며, 개인정보를 보호하는 것이 중요합니다." },
+      { id: 21, x: 87, y: 78, w: 11, h: 16, rot: 3, kind: "finish", title: "도착", sub: "학습 완료", emoji: "🏫" }
+    ];
+
+    spaces.forEach((space) => {
+      space.cx = space.x + space.w / 2;
+      space.cy = space.y + space.h / 2;
+    });
+
+    let players = [];
+    let currentPlayerIndex = 0;
+    let isRolling = false;
+    let isGameOver = false;
+    let soundOn = true;
+    let audioContext = null;
+
+    const board = document.getElementById("board");
+    const tilesLayer = document.getElementById("tilesLayer");
+    const tokensLayer = document.getElementById("tokensLayer");
+    const routeLine = document.getElementById("routeLine");
+    const routeLineInner = document.getElementById("routeLineInner");
+    const scoreBoard = document.getElementById("scoreBoard");
+    const gameLog = document.getElementById("gameLog");
+    const rollBtn = document.getElementById("rollBtn");
+    const soundBtn = document.getElementById("soundBtn");
+    const setupBtn = document.getElementById("setupBtn");
+    const diceFace = document.getElementById("diceFace");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalCard = document.getElementById("modalCard");
+    const toast = document.getElementById("toast");
+    const turnAvatar = document.getElementById("turnAvatar");
+    const turnName = document.getElementById("turnName");
+    const turnHelp = document.getElementById("turnHelp");
+
+    function escapeHTML(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function wait(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function randomInt(min, max) {
+      const range = max - min + 1;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const values = new Uint32Array(1);
+        window.crypto.getRandomValues(values);
+        return min + (values[0] % range);
+      }
+      return Math.floor(Math.random() * range) + min;
+    }
+
+    function getAudioContext() {
+      if (!soundOn) return null;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioContext) audioContext = new AudioCtx();
+        if (audioContext.state === "suspended") audioContext.resume();
+        return audioContext;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function tone(freq, duration = 0.08, type = "sine", volume = 0.055) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = freq;
+      osc.type = type;
+      gain.gain.setValueAtTime(volume, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function playDiceSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const duration = 0.55;
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const decay = 1 - i / bufferSize;
+        data[i] = (Math.random() * 2 - 1) * decay * 0.6;
+      }
+      const source = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      filter.type = "bandpass";
+      filter.frequency.value = 950;
+      filter.Q.value = 4;
+      gain.gain.value = 0.16;
+      source.buffer = buffer;
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      source.start();
+      setTimeout(() => tone(320, 0.08, "triangle", 0.05), 430);
+    }
+
+    function playMoveSound() {
+      tone(660, 0.045, "square", 0.035);
+    }
+
+    function playCorrectSound() {
+      tone(880, 0.07, "sine", 0.055);
+      setTimeout(() => tone(1174, 0.09, "sine", 0.052), 80);
+    }
+
+    function playWrongSound() {
+      tone(210, 0.13, "sawtooth", 0.035);
+    }
+
+    function playFinishSound() {
+      [523, 659, 784, 1046].forEach((freq, index) => {
+        setTimeout(() => tone(freq, 0.13, "triangle", 0.065), index * 115);
+      });
+    }
+
+    function renderRoute() {
+      const points = spaces.map((space) => `${space.cx},${space.cy}`).join(" ");
+      routeLine.setAttribute("points", points);
+      routeLineInner.setAttribute("points", points);
+    }
+
+    function renderTiles() {
+      tilesLayer.innerHTML = "";
+      spaces.forEach((space) => {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = `tile ${space.kind}`;
+        tile.style.left = `${space.x}%`;
+        tile.style.top = `${space.y}%`;
+        tile.style.width = `${space.w}%`;
+        tile.style.height = `${space.h}%`;
+        tile.style.setProperty("--rot", `${space.rot || 0}deg`);
+
+        if (space.kind === "quiz" || space.kind === "open") {
+          const palettes = [
+            ["#ffd486", "#fff0bd"],
+            ["#ffe3a1", "#fff5cd"],
+            ["#ffc879", "#ffe9aa"],
+            ["#ffe091", "#fff5c9"]
+          ];
+          const palette = palettes[space.id % palettes.length];
+          tile.style.setProperty("--tile-bg", palette[0]);
+          tile.style.setProperty("--tile-bg2", palette[1]);
+        }
+
+        tile.innerHTML = `
+          <span class="tile-no">${space.id}</span>
+          <span class="tile-title">${space.emoji ? `<span aria-hidden="true">${space.emoji}</span> ` : ""}${escapeHTML(space.title)}</span>
+          <span class="tile-sub">${escapeHTML(space.sub || "")}</span>
+        `;
+
+        tile.addEventListener("click", () => previewSpace(space));
+        tilesLayer.appendChild(tile);
+      });
+    }
+
+    function renderTokens() {
+      tokensLayer.innerHTML = "";
+      players.forEach((player, index) => {
+        const token = document.createElement("div");
+        token.className = "token";
+        token.id = `token-${index}`;
+        token.style.background = player.color;
+        token.textContent = player.avatar;
+        token.setAttribute("aria-label", `${player.name} 말`);
+        tokensLayer.appendChild(token);
+        placeToken(index);
+      });
+      updateCurrentToken();
+    }
+
+    function tokenOffset(index) {
+      const offsets = [
+        { x: -11, y: -11 },
+        { x: 11, y: -11 },
+        { x: -11, y: 11 },
+        { x: 11, y: 11 }
+      ];
+      return offsets[index] || { x: 0, y: 0 };
+    }
+
+    function placeToken(index) {
+      const player = players[index];
+      const token = document.getElementById(`token-${index}`);
+      if (!player || !token) return;
+      const space = spaces[player.position];
+      const offset = tokenOffset(index);
+      token.style.left = `calc(${space.cx}% + ${offset.x}px)`;
+      token.style.top = `calc(${space.cy}% + ${offset.y}px)`;
+    }
+
+    function updateCurrentToken() {
+      document.querySelectorAll(".token").forEach((el) => el.classList.remove("current"));
+      const token = document.getElementById(`token-${currentPlayerIndex}`);
+      if (token && !isGameOver) token.classList.add("current");
+    }
+
+    function renderScoreBoard() {
+      if (!players.length) {
+        scoreBoard.innerHTML = `<div class="small-note">아직 플레이어가 없습니다. 게임 설정에서 참여 인원을 선택해 주세요.</div>`;
+        return;
+      }
+
+      const sorted = [...players]
+        .map((player, originalIndex) => ({ ...player, originalIndex }))
+        .sort((a, b) => b.score - a.score || b.position - a.position || b.correct - a.correct);
+
+      scoreBoard.innerHTML = players.map((player, index) => {
+        const rank = sorted.findIndex((item) => item.originalIndex === index) + 1;
+        const percent = Math.round((player.position / END_INDEX) * 100);
+        const active = index === currentPlayerIndex && !isGameOver ? "active" : "";
+        const skipLabel = player.skipNext ? " · 다음 차례 휴식" : "";
+        return `
+          <article class="score-row ${active}">
+            <div class="score-avatar" style="background:${player.color}">${player.avatar}</div>
+            <div>
+              <div class="score-name">${rank}위 · ${escapeHTML(player.name)}${skipLabel ? `<span title="한 번 쉬기">😴</span>` : ""}</div>
+              <div class="score-meta">
+                <span>위치 ${player.position}/${END_INDEX}</span>
+                <span>정답 ${player.correct}</span>
+                <span>오답 ${player.wrong}</span>
+              </div>
+              <div class="progress" aria-hidden="true"><span style="width:${percent}%"></span></div>
+            </div>
+            <div class="score-value">${player.score}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderTurn() {
+      if (!players.length) {
+        turnAvatar.textContent = "?";
+        turnAvatar.style.background = "#9aa6b2";
+        turnName.textContent = "게임 준비 중";
+        turnHelp.textContent = "설정을 마치고 시작 버튼을 눌러 주세요.";
+        rollBtn.disabled = true;
+        return;
+      }
+
+      const player = players[currentPlayerIndex];
+      turnAvatar.textContent = player.avatar;
+      turnAvatar.style.background = player.color;
+      turnName.textContent = `${player.name} 차례`;
+      turnHelp.textContent = isGameOver ? "게임이 종료되었습니다." : "주사위를 굴린 뒤 도착한 칸의 질문에 답하세요.";
+      rollBtn.disabled = isRolling || isGameOver;
+      updateCurrentToken();
+    }
+
+    function addLog(message) {
+      const item = document.createElement("div");
+      item.className = "log-item";
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      item.innerHTML = `<span class="log-time">${time}</span>${escapeHTML(message)}`;
+      gameLog.prepend(item);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1700);
+    }
+
+    function openModal(html) {
+      modalCard.innerHTML = html;
+      modalBackdrop.classList.add("is-open");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("is-open");
+      modalCard.innerHTML = "";
+    }
+
+    function previewSpace(space) {
+      const typeLabel = {
+        start: "출발칸",
+        finish: "도착칸",
+        quiz: "질문 카드",
+        open: "말해보기 카드",
+        special: "특수칸"
+      }[space.kind] || "칸";
+
+      openModal(`
+        <span class="modal-kicker">🧩 ${typeLabel}</span>
+        <h2 id="modalTitle">${escapeHTML(space.title)}</h2>
+        <p class="modal-desc">${escapeHTML(space.question || space.explain || space.sub || "이 칸에 도착하면 안내가 표시됩니다.")}</p>
+        ${space.hint ? `<div class="hint-box" style="display:block"><strong>힌트</strong><br>${escapeHTML(space.hint)}</div>` : ""}
+        <div class="button-grid">
+          <button class="ghost-btn" type="button" onclick="closeModal()">닫기</button>
+          <button class="secondary-btn" type="button" onclick="closeModal()">확인</button>
+        </div>
+      `);
+    }
+
+    function openSetup() {
+      const existingNames = players.length ? players.map((p) => p.name) : ["마음이", "튼튼이", "햇살이", "별이"];
+      const count = players.length || 2;
+      openModal(`
+        <span class="modal-kicker">🎮 게임 설정</span>
+        <h2 id="modalTitle">참여 인원을 선택해 주세요</h2>
+        <p class="modal-desc">한 화면에서 돌아가며 플레이하는 웹 보드게임입니다. HTML 파일 하나로 실행되며, 서버 없이 바로 사용할 수 있습니다.</p>
+        <div class="setup-grid">
+          <div class="field">
+            <label for="playerCount">참여 인원</label>
+            <select id="playerCount">
+              <option value="2" ${count === 2 ? "selected" : ""}>2명</option>
+              <option value="3" ${count === 3 ? "selected" : ""}>3명</option>
+              <option value="4" ${count === 4 ? "selected" : ""}>4명</option>
+            </select>
+          </div>
+          <div class="player-inputs">
+            ${[0,1,2,3].map((index) => `
+              <div class="field player-name-field" data-player-field="${index}">
+                <label for="playerName${index}">${avatarSet[index]} 플레이어 ${index + 1}</label>
+                <input id="playerName${index}" maxlength="10" value="${escapeHTML(existingNames[index] || `플레이어${index + 1}`)}" />
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        <p class="small-note">실시간 원격 멀티플레이가 필요하면 이 화면에 Firebase 또는 WebSocket 동기화를 붙이면 됩니다.</p>
+        <div class="button-grid">
+          <button class="ghost-btn" type="button" id="cancelSetupBtn">닫기</button>
+          <button class="primary-btn" type="button" id="startGameBtn">게임 시작</button>
+        </div>
+      `);
+
+      const countSelect = document.getElementById("playerCount");
+      const updateVisibleInputs = () => {
+        const selected = Number(countSelect.value);
+        document.querySelectorAll(".player-name-field").forEach((field) => {
+          const index = Number(field.dataset.playerField);
+          field.style.display = index < selected ? "grid" : "none";
+        });
+      };
+      countSelect.addEventListener("change", updateVisibleInputs);
+      updateVisibleInputs();
+
+      document.getElementById("cancelSetupBtn").addEventListener("click", () => {
+        if (players.length) {
+          closeModal();
+        } else {
+          startGameFromSetup();
+        }
+      });
+
+      document.getElementById("startGameBtn").addEventListener("click", startGameFromSetup);
+    }
+
+    function startGameFromSetup() {
+      const count = Number(document.getElementById("playerCount")?.value || 2);
+      players = Array.from({ length: count }, (_, index) => {
+        const input = document.getElementById(`playerName${index}`);
+        const name = input?.value?.trim() || `플레이어${index + 1}`;
+        return {
+          name,
+          avatar: avatarSet[index],
+          color: colors[index],
+          position: 0,
+          score: 0,
+          correct: 0,
+          wrong: 0,
+          skipNext: false,
+          finished: false
+        };
+      });
+
+      currentPlayerIndex = 0;
+      isRolling = false;
+      isGameOver = false;
+      gameLog.innerHTML = "";
+      renderTokens();
+      renderScoreBoard();
+      renderTurn();
+      closeModal();
+      addLog("게임을 시작했습니다. 질문 카드를 맞히면 10점을 얻습니다.");
+      showToast("게임 시작! 주사위를 굴려 보세요.");
+    }
+
+    async function rollDice() {
+      if (isRolling || isGameOver || !players.length) return;
+      isRolling = true;
+      renderTurn();
+
+      const player = players[currentPlayerIndex];
+      playDiceSound();
+      diceFace.classList.add("rolling");
+
+      let finalValue = randomInt(1, 6);
+      for (let i = 0; i < 11; i++) {
+        diceFace.textContent = diceFaces[randomInt(1, 6) - 1];
+        await wait(65);
+      }
+      diceFace.textContent = diceFaces[finalValue - 1];
+      diceFace.classList.remove("rolling");
+
+      addLog(`${player.name}님이 주사위 ${finalValue}을(를) 굴렸습니다.`);
+      showToast(`${player.name}님 ${finalValue}칸 이동!`);
+      await wait(300);
+
+      const target = Math.min(END_INDEX, player.position + finalValue);
+      await movePlayerTo(currentPlayerIndex, target, true);
+    }
+
+    async function movePlayerTo(playerIndex, targetPosition, triggerLanding) {
+      const player = players[playerIndex];
+      const direction = targetPosition >= player.position ? 1 : -1;
+      while (player.position !== targetPosition) {
+        player.position += direction;
+        placeToken(playerIndex);
+        renderScoreBoard();
+        playMoveSound();
+        await wait(330);
+      }
+
+      if (triggerLanding) {
+        await handleLanding(playerIndex);
+      }
+    }
+
+    async function handleLanding(playerIndex) {
+      const player = players[playerIndex];
+      const space = spaces[player.position];
+
+      if (space.kind === "finish" || player.position >= END_INDEX) {
+        player.position = END_INDEX;
+        player.score += 20;
+        player.finished = true;
+        placeToken(playerIndex);
+        renderScoreBoard();
+        addLog(`${player.name}님이 도착했습니다. 도착 보너스 20점!`);
+        playFinishSound();
+        endGame(playerIndex);
+        return;
+      }
+
+      if (space.kind === "special") {
+        await showSpecialCard(playerIndex, space);
+        await applySpecial(playerIndex, space);
+        return;
+      }
+
+      if (space.kind === "quiz" || space.kind === "open") {
+        await askQuestion(playerIndex, space);
+      }
+
+      await nextTurn();
+    }
+
+    function showSpecialCard(playerIndex, space) {
+      const player = players[playerIndex];
+      playCorrectSound();
+      return new Promise((resolve) => {
+        openModal(`
+          <span class="modal-kicker">⭐ 특수칸 이벤트</span>
+          <h2 id="modalTitle">${escapeHTML(space.title)}</h2>
+          <p class="modal-desc"><strong>${escapeHTML(player.name)}</strong>님이 특수칸에 도착했습니다.</p>
+          <div class="feedback-box" style="display:block">${escapeHTML(space.explain)}</div>
+          <button class="primary-btn" type="button" id="specialOkBtn" style="margin-top:14px">이벤트 적용</button>
+        `);
+        document.getElementById("specialOkBtn").addEventListener("click", () => {
+          closeModal();
+          resolve();
+        });
+      });
+    }
+
+    async function applySpecial(playerIndex, space) {
+      const player = players[playerIndex];
+      const special = space.special;
+
+      if (special.type === "back") {
+        const target = Math.max(0, player.position - special.amount);
+        addLog(`${player.name}님이 뒤로 ${special.amount}칸 이동합니다.`);
+        await movePlayerTo(playerIndex, target, false);
+        await nextTurn();
+        return;
+      }
+
+      if (special.type === "forward") {
+        const target = Math.min(END_INDEX, player.position + special.amount);
+        addLog(`${player.name}님이 앞으로 ${special.amount}칸 이동합니다.`);
+        await movePlayerTo(playerIndex, target, false);
+        if (player.position >= END_INDEX) {
+          await handleLanding(playerIndex);
+        } else {
+          await nextTurn();
+        }
+        return;
+      }
+
+      if (special.type === "ladder") {
+        const target = Math.min(END_INDEX, special.to);
+        addLog(`${player.name}님이 사다리를 타고 ${target}번 칸으로 이동합니다.`);
+        await movePlayerTo(playerIndex, target, false);
+        await nextTurn();
+        return;
+      }
+
+      if (special.type === "skip") {
+        player.skipNext = true;
+        addLog(`${player.name}님은 다음 차례를 한 번 쉽니다.`);
+        renderScoreBoard();
+        await nextTurn();
+        return;
+      }
+
+      if (special.type === "extra") {
+        addLog(`${player.name}님이 보너스 턴을 얻었습니다.`);
+        showToast("보너스 턴! 한 번 더 굴려요.");
+        isRolling = false;
+        renderTurn();
+      }
+    }
+
+    function askQuestion(playerIndex, space) {
+      const player = players[playerIndex];
+      return new Promise((resolve) => {
+        const isOpen = space.kind === "open";
+        const choiceHTML = isOpen
+          ? `
+            <textarea class="open-answer" id="openAnswer" placeholder="여기에 답변을 적어 보세요. 수업에서는 진행자 또는 교사가 답변을 확인해 주세요."></textarea>
+            <div class="button-grid">
+              <button class="secondary-btn" type="button" id="openGoodBtn">좋은 답변 +10점</button>
+              <button class="ghost-btn" type="button" id="openRetryBtn">다시 생각 0점</button>
+            </div>
+          `
+          : `
+            <div class="choice-list">
+              ${space.choices.map((choice, index) => `
+                <button class="choice-btn" type="button" data-choice="${index}">${escapeHTML(choice)}</button>
+              `).join("")}
+            </div>
+          `;
+
+        openModal(`
+          <span class="modal-kicker">${isOpen ? "💬 말해보기 카드" : "❓ 질문 카드"} · ${space.id}번 칸</span>
+          <h2 id="modalTitle">${escapeHTML(space.title)}</h2>
+          <p class="modal-desc">${escapeHTML(space.question)}</p>
+          <button class="ghost-btn" type="button" id="hintBtn">💡 힌트 보기 (-3점)</button>
+          <div class="hint-box" id="hintBox"><strong>힌트</strong><br>${escapeHTML(space.hint || "천천히 생각해 보세요.")}</div>
+          ${choiceHTML}
+          <div class="feedback-box" id="feedbackBox"></div>
+          <button class="primary-btn" type="button" id="questionOkBtn" style="display:none; margin-top:14px">확인</button>
+        `);
+
+        let resolved = false;
+        let hintUsed = false;
+        const hintBtn = document.getElementById("hintBtn");
+        const hintBox = document.getElementById("hintBox");
+        const feedbackBox = document.getElementById("feedbackBox");
+        const okBtn = document.getElementById("questionOkBtn");
+
+        hintBtn.addEventListener("click", () => {
+          hintBox.style.display = "block";
+          if (!hintUsed) {
+            hintUsed = true;
+            player.score = Math.max(0, player.score - 3);
+            renderScoreBoard();
+            addLog(`${player.name}님이 힌트를 사용했습니다. -3점`);
+          }
+          hintBtn.disabled = true;
+        });
+
+        function finishQuestion(isCorrect, feedback) {
+          if (resolved) return;
+          resolved = true;
+
+          if (isCorrect) {
+            player.score += 10;
+            player.correct += 1;
+            playCorrectSound();
+            addLog(`${player.name}님이 ${space.id}번 칸 문제를 맞혔습니다. +10점`);
+          } else {
+            player.wrong += 1;
+            playWrongSound();
+            addLog(`${player.name}님이 ${space.id}번 칸에서 다시 생각하기를 선택했습니다.`);
+          }
+
+          renderScoreBoard();
+          feedbackBox.style.display = "block";
+          feedbackBox.innerHTML = `${isCorrect ? "✅ 정답 또는 좋은 답변입니다!" : "🤔 다시 생각해 봅시다."}<br>${escapeHTML(feedback || space.explain || "")}`;
+          okBtn.style.display = "block";
+
+          document.querySelectorAll(".choice-btn").forEach((btn) => {
+            btn.disabled = true;
+          });
+          const openGood = document.getElementById("openGoodBtn");
+          const openRetry = document.getElementById("openRetryBtn");
+          if (openGood) openGood.disabled = true;
+          if (openRetry) openRetry.disabled = true;
+        }
+
+        if (isOpen) {
+          document.getElementById("openGoodBtn").addEventListener("click", () => {
+            finishQuestion(true, space.explain);
+          });
+          document.getElementById("openRetryBtn").addEventListener("click", () => {
+            finishQuestion(false, space.explain);
+          });
+        } else {
+          document.querySelectorAll(".choice-btn").forEach((button) => {
+            button.addEventListener("click", () => {
+              const choiceIndex = Number(button.dataset.choice);
+              const isCorrect = choiceIndex === space.answer;
+              button.classList.add(isCorrect ? "correct" : "wrong");
+              const correctButton = document.querySelector(`.choice-btn[data-choice="${space.answer}"]`);
+              if (correctButton) correctButton.classList.add("correct");
+              finishQuestion(isCorrect, space.explain);
+            });
+          });
+        }
+
+        okBtn.addEventListener("click", () => {
+          closeModal();
+          resolve();
+        });
+      });
+    }
+
+    async function nextTurn() {
+      if (isGameOver) return;
+      await wait(260);
+
+      let safety = 0;
+      do {
+        currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+        safety += 1;
+
+        const player = players[currentPlayerIndex];
+        if (player.skipNext) {
+          player.skipNext = false;
+          addLog(`${player.name}님은 휴식칸 효과로 이번 차례를 쉽니다.`);
+          showToast(`${player.name}님은 한 번 쉬기`);
+          renderScoreBoard();
+          await wait(700);
+          continue;
+        }
+        break;
+      } while (safety < players.length + 4);
+
+      isRolling = false;
+      renderTurn();
+      renderScoreBoard();
+    }
+
+    function endGame(winnerIndex) {
+      isGameOver = true;
+      isRolling = false;
+      renderTurn();
+      renderScoreBoard();
+      const winner = players[winnerIndex];
+      const ranking = [...players]
+        .map((player, index) => ({ ...player, index }))
+        .sort((a, b) => b.score - a.score || b.position - a.position || b.correct - a.correct);
+
+      openModal(`
+        <span class="modal-kicker">🏁 게임 종료</span>
+        <h2 id="modalTitle">${escapeHTML(winner.name)}님이 도착했습니다!</h2>
+        <p class="modal-desc">도착 보너스를 포함한 최종 점수입니다. 학습 내용을 함께 복습해 보세요.</p>
+        <div class="choice-list">
+          ${ranking.map((player, rank) => `
+            <div class="choice-btn" style="cursor:default">
+              <strong>${rank + 1}위 · ${escapeHTML(player.name)}</strong><br>
+              점수 ${player.score}점 · 위치 ${player.position}/${END_INDEX} · 정답 ${player.correct}개 · 오답 ${player.wrong}개
+            </div>
+          `).join("")}
+        </div>
+        <div class="button-grid" style="margin-top:14px">
+          <button class="ghost-btn" type="button" onclick="closeModal()">결과 보기</button>
+          <button class="primary-btn" type="button" id="restartBtn">새 게임 시작</button>
+        </div>
+      `);
+
+      document.getElementById("restartBtn").addEventListener("click", openSetup);
+    }
+
+    rollBtn.addEventListener("click", rollDice);
+
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "효과음 ON" : "효과음 OFF";
+      showToast(soundOn ? "효과음을 켰습니다." : "효과음을 껐습니다.");
+    });
+
+    setupBtn.addEventListener("click", openSetup);
+
+    modalBackdrop.addEventListener("click", (event) => {
+      if (event.target === modalBackdrop && !document.getElementById("startGameBtn")) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modalBackdrop.classList.contains("is-open") && !document.getElementById("startGameBtn")) {
+        closeModal();
+      }
+      if ((event.key === " " || event.key === "Enter") && !modalBackdrop.classList.contains("is-open") && !rollBtn.disabled) {
+        event.preventDefault();
+        rollDice();
+      }
+    });
+
+    renderRoute();
+    renderTiles();
+    renderScoreBoard();
+    renderTurn();
+    addLog("보드판을 불러왔습니다. 게임 설정을 열어 시작하세요.");
+    openSetup();
+  </script>
+</body>
+</html>
